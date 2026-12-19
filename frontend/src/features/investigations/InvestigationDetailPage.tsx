@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Background, Controls, Edge, Node, ReactFlow } from "@xyflow/react";
-import { AlertTriangle, ArrowLeft, Info, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Download, Info, ShieldCheck, Sparkles, X } from "lucide-react";
 import {
   useAiExplain,
   useAiQuery,
@@ -79,6 +79,142 @@ export function InvestigationDetailPage() {
   const graphNodes = graphQuery.data?.nodes || [];
   if (!inv) return null;
 
+  const missingStages = graphQuery.data?.missing_stages || [];
+  const ledgerCitations = Array.from(
+    new Set([
+      ...(aiResult?.cited_record_ids || []),
+      inv.id,
+      inv.batch_id,
+      ...(inv.evidence_links || [])
+        .map((ev) => ev.source_record_id || ev.entity_id || "")
+        .filter(Boolean),
+    ])
+  );
+
+  const downloadBlob = (filename: string, mime: string, body: string) => {
+    const blob = new Blob([body], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportLedgerJson = () => {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      investigation_id: inv.id,
+      batch_id: inv.batch_id,
+      status: inv.status,
+      priority_tier: inv.priority_tier,
+      missing_stages: missingStages,
+      missing_evidence: inv.missing_evidence || [],
+      ranked_hypotheses: (inv.candidates || []).map((c) => ({
+        rank: c.rank,
+        entity_id: c.entity_id,
+        stage: c.stage,
+        anomaly_code: c.anomaly_code,
+        metric_name: c.metric_name,
+        score: c.score,
+        priority_tier: c.priority_tier,
+        score_breakdown: c.score_breakdown,
+        contradictory_evidence: c.contradictory_evidence,
+        ranking_explanation: c.ranking_explanation,
+      })),
+      evidence_links: inv.evidence_links || [],
+      cited_record_ids: ledgerCitations,
+      ai_mode: aiResult?.ai_mode || "deterministic",
+      note: "Observed facts vs. unconfirmed hypotheses; engineering review required.",
+    };
+    downloadBlob(
+      `traceforge-evidence-ledger-${inv.batch_id}-${inv.id}.json`,
+      "application/json",
+      JSON.stringify(payload, null, 2)
+    );
+  };
+
+  const handleExportLedgerCsv = () => {
+    const esc = (val: unknown) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const headers = [
+      "investigation_id",
+      "batch_id",
+      "status",
+      "missing_stages",
+      "rank",
+      "entity_id",
+      "stage",
+      "anomaly_code",
+      "priority_tier",
+      "spec_breach_score",
+      "deviation_score",
+      "zscore_score",
+      "recurrence_score",
+      "contradictory_penalty",
+      "final_score",
+      "contradictory_refs",
+      "cited_record_ids",
+    ];
+    const rows = (inv.candidates || []).map((c) => {
+      const sb = c.score_breakdown || {};
+      const contraRefs = (c.contradictory_evidence || [])
+        .map((x) => String(x.reference_batch_id || ""))
+        .filter(Boolean)
+        .join("|");
+      return [
+        inv.id,
+        inv.batch_id,
+        inv.status,
+        missingStages.join("|"),
+        c.rank,
+        c.entity_id,
+        c.stage,
+        c.anomaly_code,
+        c.priority_tier,
+        sb.spec_breach_score ?? 0,
+        sb.deviation_score ?? 0,
+        sb.zscore_score ?? 0,
+        sb.recurrence_score ?? 0,
+        sb.contradictory_penalty ?? 0,
+        sb.final_score ?? c.score,
+        contraRefs,
+        ledgerCitations.join("|"),
+      ]
+        .map(esc)
+        .join(",");
+    });
+    if (rows.length === 0) {
+      rows.push(
+        [
+          inv.id,
+          inv.batch_id,
+          inv.status,
+          missingStages.join("|"),
+          "",
+          "",
+          "",
+          "INSUFFICIENT_EVIDENCE",
+          inv.priority_tier,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          "",
+          ledgerCitations.join("|"),
+        ]
+          .map(esc)
+          .join(",")
+      );
+    }
+    downloadBlob(
+      `traceforge-evidence-ledger-${inv.batch_id}-${inv.id}.csv`,
+      "text/csv;charset=utf-8",
+      [headers.join(","), ...rows].join("\n")
+    );
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -104,13 +240,31 @@ export function InvestigationDetailPage() {
           </div>
           <p className="mt-1.5 max-w-3xl text-xs text-[#929B91]">{inv.summary}</p>
         </div>
-        <div className="rounded border border-[#303832] bg-[#181C19] px-4 py-2 text-right font-mono">
-          <p className="text-[10px] uppercase text-[#929B91]">Top Score</p>
-          <p className="text-xl font-semibold text-[#C7F36B]">
-            {inv.top_candidate_score !== null && inv.top_candidate_score !== undefined
-              ? `${inv.top_candidate_score.toFixed(1)}/100`
-              : "N/A"}
-          </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportLedgerJson}
+            className="inline-flex items-center gap-1.5 rounded border border-[#303832] bg-[#181C19] px-3 py-2 font-mono text-[11px] text-[#F0F2EC] hover:border-[#C7F36B] hover:text-[#C7F36B]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            LEDGER JSON
+          </button>
+          <button
+            type="button"
+            onClick={handleExportLedgerCsv}
+            className="inline-flex items-center gap-1.5 rounded border border-[#303832] bg-[#181C19] px-3 py-2 font-mono text-[11px] text-[#F0F2EC] hover:border-[#C7F36B] hover:text-[#C7F36B]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            CSV
+          </button>
+          <div className="rounded border border-[#303832] bg-[#181C19] px-4 py-2 text-right font-mono">
+            <p className="text-[10px] uppercase text-[#929B91]">Top Score</p>
+            <p className="text-xl font-semibold text-[#C7F36B]">
+              {inv.top_candidate_score !== null && inv.top_candidate_score !== undefined
+                ? `${inv.top_candidate_score.toFixed(1)}/100`
+                : "N/A"}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -338,18 +492,22 @@ export function InvestigationDetailPage() {
       {/* Grounded AI Assistant Panel */}
       <section className="rounded-lg border border-[#303832] bg-[#181C19] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Sparkles className="h-4 w-4 text-[#C7F36B]" />
             <h2 className="text-sm font-semibold">Grounded Investigation Assistant</h2>
+            <span
+              className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                aiResult?.ai_mode === "gemini"
+                  ? "border-[#C7F36B]/50 bg-[#C7F36B]/10 text-[#C7F36B]"
+                  : "border-[#E8AD52]/60 bg-[#E8AD52]/10 text-[#E8AD52]"
+              }`}
+            >
+              {aiResult?.ai_mode === "gemini" ? "GEMINI LIVE" : "DETERMINISTIC ENGINE"}
+            </span>
             {aiResult && (
-              <span
-                className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-                  aiResult.ai_mode === "gemini"
-                    ? "border-[#C7F36B]/50 bg-[#C7F36B]/10 text-[#C7F36B]"
-                    : "border-[#E8AD52]/60 bg-[#E8AD52]/10 text-[#E8AD52]"
-                }`}
-              >
-                {aiResult.ai_mode}
+              <span className="inline-flex items-center gap-1 rounded border border-[#C7F36B]/40 bg-[#101211] px-2 py-0.5 font-mono text-[10px] text-[#C7F36B]">
+                <ShieldCheck className="h-3 w-3" />
+                {(aiResult.cited_record_ids || []).length} cited IDs verified
               </span>
             )}
           </div>
@@ -366,6 +524,10 @@ export function InvestigationDetailPage() {
             {aiExplain.isPending ? "EXPLAINING..." : "EXPLAIN INVESTIGATION"}
           </button>
         </div>
+
+        <p className="font-mono text-[10px] text-[#929B91]">
+          Observed Facts vs. Hypotheses: outputs are strictly unconfirmed decision-support summaries grounded in recorded telemetry.
+        </p>
 
         <form
           onSubmit={async (e) => {

@@ -6,6 +6,7 @@ import {
   Database,
   FileText,
   GitBranch,
+  HelpCircle,
   Layers,
   LayoutDashboard,
   Menu,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useHealth } from "../../hooks/useTraceforge";
+import { MethodologyModal } from "../ui/MethodologyModal";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -29,6 +31,7 @@ const NAV_ITEMS = [
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [methodologyOpen, setMethodologyOpen] = useState(false);
   const healthQuery = useHealth();
 
   const isHealthy = healthQuery.data?.status === "ok";
@@ -123,6 +126,15 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMethodologyOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded border border-[#303832] bg-[#101211] px-2.5 py-1 font-mono text-[10px] text-[#929B91] hover:border-[#C7F36B] hover:text-[#C7F36B]"
+            >
+              <HelpCircle className="h-3 w-3" />
+              <span className="hidden sm:inline">? Methodology</span>
+              <span className="sm:hidden">?</span>
+            </button>
             <span className="hidden rounded border border-[#303832] bg-[#101211] px-2.5 py-1 font-mono text-[10px] text-[#929B91] sm:inline-flex">
               DEMO SEED · 42
             </span>
@@ -149,6 +161,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <MethodologyModal open={methodologyOpen} onClose={() => setMethodologyOpen(false)} />
     </div>
   );
 }
