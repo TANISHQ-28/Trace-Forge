@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     seed_value: int = 42
     max_upload_size_bytes: int = 10 * 1024 * 1024  # 10 MB default
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.1-flash-lite"
     gemini_timeout_seconds: float = 15.0
 
     @property

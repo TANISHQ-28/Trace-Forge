@@ -17,7 +17,7 @@ services:
       - key: SEED_VALUE
         value: "42"
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.1-flash-lite
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS

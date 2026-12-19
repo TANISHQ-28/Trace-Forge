@@ -86,8 +86,12 @@ export function ReportsPage() {
           type="button"
           disabled={!activeInvId || generateReport.isPending}
           onClick={async () => {
-            const created = await generateReport.mutateAsync({ investigation_id: activeInvId });
-            setPreviewId(created.id);
+            try {
+              const created = await generateReport.mutateAsync({ investigation_id: activeInvId });
+              setPreviewId(created.id);
+            } catch {
+              // Rendered via generateReport.error banner
+            }
           }}
           className="inline-flex items-center gap-2 rounded border border-[#C7F36B] bg-[#C7F36B]/10 px-4 py-2 font-mono text-xs text-[#C7F36B] hover:bg-[#C7F36B]/20 disabled:opacity-40"
         >
@@ -131,7 +135,7 @@ export function ReportsPage() {
               <a
                 href={api.getReportPdfUrl(rpt.id)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded border border-[#303832] bg-[#202622] px-3 py-1.5 font-mono text-[11px] text-[#F0F2EC] hover:border-[#C7F36B] hover:text-[#C7F36B]"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -155,7 +159,7 @@ export function ReportsPage() {
             <a
               href={api.getReportPdfUrl(previewQuery.data.id)}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded border border-[#C7F36B] bg-[#C7F36B]/10 px-3 py-1.5 font-mono text-[11px] text-[#C7F36B]"
             >
               <Download className="h-3.5 w-3.5" />

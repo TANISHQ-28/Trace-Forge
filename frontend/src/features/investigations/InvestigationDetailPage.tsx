@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Background, Controls, Edge, Node, ReactFlow } from "@xyflow/react";
 import { AlertTriangle, ArrowLeft, Download, Info, ShieldCheck, Sparkles, X } from "lucide-react";
@@ -33,6 +33,15 @@ export function InvestigationDetailPage() {
   const [aiResult, setAiResult] = useState<AiResponse | null>(null);
   const [question, setQuestion] = useState("");
   const [compareId, setCompareId] = useState("");
+
+  useEffect(() => {
+    setSelectedNode(null);
+    setAiResult(null);
+    setQuestion("");
+    setCompareId("");
+    aiExplain.reset();
+    aiQuery.reset();
+  }, [investigationId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const flowNodes: Node[] = useMemo(() => {
     return (graphQuery.data?.nodes || []).map((n) => ({
@@ -135,7 +144,12 @@ export function InvestigationDetailPage() {
   };
 
   const handleExportLedgerCsv = () => {
-    const esc = (val: unknown) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const esc = (val: unknown) => {
+      const raw = String(val ?? "");
+      const isPlainNumber = typeof val === "number" || /^-?\d+(\.\d+)?$/.test(raw);
+      const neutralized = !isPlainNumber && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${neutralized.replace(/"/g, '""')}"`;
+    };
     const headers = [
       "investigation_id",
       "batch_id",
@@ -515,8 +529,12 @@ export function InvestigationDetailPage() {
             type="button"
             disabled={aiExplain.isPending}
             onClick={async () => {
-              const res = await aiExplain.mutateAsync(inv.id);
-              setAiResult(res);
+              try {
+                const res = await aiExplain.mutateAsync(inv.id);
+                setAiResult(res);
+              } catch {
+                // Rendered via aiExplain.error banner
+              }
             }}
             className="inline-flex items-center gap-1.5 rounded border border-[#C7F36B]/60 bg-[#C7F36B]/10 px-3 py-1.5 font-mono text-[11px] text-[#C7F36B] hover:bg-[#C7F36B]/20 disabled:opacity-40"
           >
@@ -533,12 +551,16 @@ export function InvestigationDetailPage() {
           onSubmit={async (e) => {
             e.preventDefault();
             if (!question.trim()) return;
-            const res = await aiQuery.mutateAsync({
-              investigation_id: inv.id,
-              question: question.trim(),
-              compare_investigation_id: compareId || undefined,
-            });
-            setAiResult(res);
+            try {
+              const res = await aiQuery.mutateAsync({
+                investigation_id: inv.id,
+                question: question.trim(),
+                compare_investigation_id: compareId || undefined,
+              });
+              setAiResult(res);
+            } catch {
+              // Rendered via aiQuery.error banner
+            }
           }}
           className="grid gap-2 md:grid-cols-12"
         >

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,8 +33,13 @@ async def upload_dataset(
     db: Session = Depends(get_db),
 ) -> DatasetUploadResponse:
     settings = get_settings()
-    content_bytes = await file.read()
-    filename = file.filename or "upload.csv"
+    content_bytes = await file.read(settings.max_upload_size_bytes + 1)
+    if len(content_bytes) > settings.max_upload_size_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Uploaded file exceeds max upload size ({settings.max_upload_size_bytes} bytes).",
+        )
+    filename = Path(file.filename or "upload.csv").name or "upload.csv"
     try:
         dataset = ingest_dataset(
             db,
