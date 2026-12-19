@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+@import "./styles/tokens.css";
+
+@theme {
+  --color-tf-canvas: #101211;
+  --color-tf-surface: #181c19;
+  --color-tf-elevated: #202622;
+  --color-tf-border: #303832;
+  --color-tf-text: #f0f2ec;
+  --color-tf-muted: #929b91;
+  --color-tf-accent: #c7f36b;
+  --color-tf-amber: #e8ad52;
+  --color-tf-red: #e16d64;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-tf-canvas);
+    color: var(--color-tf-text);
+    font-family: var(--font-sans);
+  }
+
+  * {
+    border-color: var(--color-tf-border);
+  }
+}

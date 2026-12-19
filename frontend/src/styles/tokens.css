@@ -1,0 +1,33 @@
+:root {
+  --tf-canvas: #101211;
+  --tf-surface: #181c19;
+  --tf-elevated: #202622;
+  --tf-border: #303832;
+  --tf-text: #f0f2ec;
+  --tf-muted: #929b91;
+  --tf-accent: #c7f36b;
+  --tf-amber: #e8ad52;
+  --tf-red: #e16d64;
+}
+
+/* Dark theme adjustments for React Flow controls/minimap */
+.react-flow__controls {
+  border: 1px solid var(--tf-border) !important;
+  background: var(--tf-surface) !important;
+  box-shadow: none !important;
+}
+
+.react-flow__controls-button {
+  background: var(--tf-surface) !important;
+  border-bottom: 1px solid var(--tf-border) !important;
+  color: var(--tf-text) !important;
+  fill: var(--tf-text) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--tf-elevated) !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
