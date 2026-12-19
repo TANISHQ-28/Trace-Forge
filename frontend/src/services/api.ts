@@ -24,7 +24,14 @@ import {
   SeedDemoResponseSchema,
 } from "../types/api";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
+function normalizeApiOrigin(rawUrl: string | undefined): string {
+  const fallback = "http://localhost:8000";
+  const cleaned = (rawUrl || fallback).trim().replace(/\/+$/, "");
+  // Prevent double "/api/v1/api/v1" if VITE_API_BASE_URL already includes "/api/v1".
+  return cleaned.replace(/\/api\/v1$/i, "");
+}
+
+const API_BASE = normalizeApiOrigin(import.meta.env.VITE_API_BASE_URL);
 
 export class TraceforgeApiError extends Error implements ApiError {
   error: string;
