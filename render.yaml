@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: traceforge-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: WORKSPACE_MODE
+        value: single-plant
+      - key: AUTO_SEED_DEMO
+        value: "true"
+      - key: SEED_VALUE
+        value: "42"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
