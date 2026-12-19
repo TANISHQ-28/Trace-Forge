@@ -1,0 +1,17 @@
+{
+  "name": "TRACEFORGE — Root-Cause Intelligence Workbench",
+  "short_name": "TRACEFORGE",
+  "description": "Cross-system manufacturing batch genealogy and deterministic root-cause investigation workbench.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#101211",
+  "theme_color": "#101211",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
