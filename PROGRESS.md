@@ -240,3 +240,23 @@
    - `POST /api/v1/datasets/reset` -> `200` (`deleted_batches=24`)
    - `POST /api/v1/datasets/seed-demo` -> `200` (`seeded=True`, `24` batches)
 4. **Frontend Vite build (`npm --prefix frontend run build`):** Verified during Phase 6 (see final summary for exact output).
+
+## Final Polish & Hardening Pass
+- **Status:** Complete (verified)
+
+### Exact Files Created / Updated
+- **Favicon & SEO Assets:** `frontend/public/favicon.svg`, `frontend/public/site.webmanifest`, `frontend/public/robots.txt`, `frontend/public/sitemap.xml`, `frontend/index.html` (OpenGraph, Twitter Card, canonical, `SoftwareApplication` JSON-LD)
+- **API & UI Hardening:** `frontend/src/services/api.ts` (`normalizeApiOrigin` strips trailing `/` and `/api/v1`), `frontend/src/components/ui/ErrorBoundary.tsx`, `frontend/src/App.tsx` (`ErrorBoundary`, `Suspense`, lazy-loaded `InvestigationDetailPage` & `AnalyticsPage`)
+- **Database Schema:** `backend/app/database/schema.sql` (18 PostgreSQL tables compiled directly from SQLAlchemy 2.0 `entities.py`, `IF NOT EXISTS` safe for Supabase SQL Editor)
+- **Docs:** `DEPLOYMENT.md`, `PROGRESS.md`
+
+### Verification Results
+1. **Backend pytest (`backend\.venv\Scripts\pytest.exe -v backend`):** **21 passed, 0 failed, 0 warnings in 16.90s**
+2. **TypeScript (`frontend\node_modules\.bin\tsc.cmd -p frontend\tsconfig.json --noEmit`):** Exit `0` (0 errors)
+3. **Vite Production Build (`npm --prefix frontend run build`):** Exit `0` (`✓ built in 11.97s`, **0 chunk-size warnings**):
+   - `dist/index.html` — `2.73 kB` (`gzip: 1.11 kB`)
+   - `dist/assets/index-DkagvVRh.css` — `33.95 kB` (`gzip: 6.72 kB`)
+   - `dist/assets/d3-interpolate-D5HHmQvO.js` — `15.48 kB` (`gzip: 6.35 kB`)
+   - `dist/assets/InvestigationDetailPage-CVaWbtn_.js` — `187.14 kB` (`gzip: 59.15 kB`)
+   - `dist/assets/AnalyticsPage-DNwhh5NL.js` — `385.25 kB` (`gzip: 104.18 kB`)
+   - `dist/assets/index-DNZGJtHo.js` — `426.89 kB` (`gzip: 122.97 kB`) *(down from `1,015.87 kB`)*
