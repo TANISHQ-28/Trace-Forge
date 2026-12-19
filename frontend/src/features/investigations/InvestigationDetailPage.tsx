@@ -11,6 +11,7 @@ import {
 } from "../../hooks/useTraceforge";
 import { ErrorBanner, LoadingState, PriorityBadge, StatusBadge } from "../../components/ui/StateViews";
 import { AiResponse, GraphNodeData } from "../../types/api";
+import { WhatIfScoringDrawer } from "./WhatIfScoringDrawer";
 
 const SCORE_FIELDS = [
   { key: "spec_breach_score", label: "Spec Breach" },
@@ -131,6 +132,9 @@ export function InvestigationDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Inline What-If Scoring Drawer */}
+      <WhatIfScoringDrawer batchId={inv.batch_id} />
 
       {/* Mobile-Friendly Node Selector Fallback */}
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#303832] bg-[#181C19] px-4 py-2.5">
@@ -282,15 +286,47 @@ export function InvestigationDetailPage() {
                 </div>
 
                 {(cand.contradictory_evidence || []).length > 0 && (
-                  <div className="mt-4 rounded border border-[#E8AD52]/40 bg-[#E8AD52]/5 p-3">
+                  <div className="mt-4 space-y-2 rounded border border-[#E8AD52]/50 bg-[#E8AD52]/5 p-3">
                     <p className="font-mono text-[10px] uppercase tracking-wider text-[#E8AD52]">
-                      Contradictory Evidence ({(cand.contradictory_evidence || []).length})
+                      Passing-Batch Contradiction Comparison ({(cand.contradictory_evidence || []).length})
                     </p>
-                    <ul className="mt-1.5 space-y-1 text-xs text-[#F0F2EC]">
+                    <div className="grid gap-2 md:grid-cols-2">
                       {(cand.contradictory_evidence || []).map((c, idx) => (
-                        <li key={idx}>• {String(c.summary || JSON.stringify(c))}</li>
+                        <div
+                          key={idx}
+                          className="rounded border border-[#303832] bg-[#101211] p-3 text-xs"
+                        >
+                          <div className="grid grid-cols-2 gap-2 font-mono">
+                            <div className="rounded border border-[#E16D64]/40 bg-[#E16D64]/10 p-2">
+                              <p className="text-[9px] uppercase text-[#E16D64]">
+                                Defective ({inv.batch_id})
+                              </p>
+                              <p className="mt-0.5 text-sm font-semibold text-[#F0F2EC]">
+                                {c.defective_value !== undefined && c.defective_value !== null
+                                  ? String(c.defective_value)
+                                  : "—"}
+                              </p>
+                            </div>
+                            <div className="rounded border border-[#C7F36B]/40 bg-[#C7F36B]/10 p-2">
+                              <p className="text-[9px] uppercase text-[#C7F36B]">
+                                Passing ({String(c.reference_batch_id || "REF")})
+                              </p>
+                              <p className="mt-0.5 text-sm font-semibold text-[#F0F2EC]">
+                                {c.observed_value !== undefined && c.observed_value !== null
+                                  ? String(c.observed_value)
+                                  : "—"}
+                              </p>
+                            </div>
+                          </div>
+                          <p className="mt-2 font-mono text-[10px] text-[#929B91]">
+                            {String(c.entity_id || cand.entity_id)} · {String(c.metric_name || cand.metric_name)}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[#F0F2EC]">
+                            {String(c.summary || JSON.stringify(c))}
+                          </p>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                   </div>
                 )}
               </div>

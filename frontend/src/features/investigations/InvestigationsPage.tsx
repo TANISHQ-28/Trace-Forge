@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { GitBranch, PlayCircle } from "lucide-react";
 import { useBatches, useCreateInvestigation, useInvestigations } from "../../hooks/useTraceforge";
 import { EmptyState, ErrorBanner, LoadingState, PriorityBadge } from "../../components/ui/StateViews";
+import { JudgeJumpPills } from "../../components/ui/JudgeJumpPills";
 
 export function InvestigationsPage() {
   const navigate = useNavigate();
@@ -46,6 +47,8 @@ export function InvestigationsPage() {
           </button>
         </div>
       </div>
+
+      <JudgeJumpPills />
 
       {createInv.isError && <ErrorBanner error={createInv.error} />}
 

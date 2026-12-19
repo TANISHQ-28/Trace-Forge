@@ -7,6 +7,7 @@ import {
   useSeedDemo,
 } from "../../hooks/useTraceforge";
 import { EmptyState, ErrorBanner, LoadingState, StageChip, StatusBadge } from "../../components/ui/StateViews";
+import { JudgeJumpPills } from "../../components/ui/JudgeJumpPills";
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -72,6 +73,9 @@ export function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Judge Jump Pills */}
+      <JudgeJumpPills />
 
       {/* KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Database, RefreshCw, Trash2, UploadCloud } from "lucide-react";
+import { Database, Download, RefreshCw, Trash2, UploadCloud } from "lucide-react";
 import {
   useDatasets,
   useResetWorkspace,
@@ -7,6 +7,81 @@ import {
   useUploadDataset,
 } from "../../hooks/useTraceforge";
 import { EmptyState, ErrorBanner, LoadingState, StatusBadge } from "../../components/ui/StateViews";
+
+const SAMPLE_CSVS: Array<{
+  filename: string;
+  stage: string;
+  label: string;
+  tone: string;
+  content: string;
+}> = [
+  {
+    filename: "sample_raw_material.csv",
+    stage: "raw_material",
+    label: "raw_material.csv",
+    tone: "text-[#F0F2EC] hover:border-[#C7F36B]",
+    content: [
+      "batch_id,supplier_id,lot_code,hardness_hrc,received_at",
+      "BT-4001,SUP-01,LOT-4001-SUP01,60.1,2026-11-20T06:00:00Z",
+      "BT-4002,SUP-05,LOT-4002-SUP05,64.8,2026-11-20T08:00:00Z",
+    ].join("\n"),
+  },
+  {
+    filename: "sample_furnace.csv",
+    stage: "furnace",
+    label: "furnace.csv",
+    tone: "text-[#F0F2EC] hover:border-[#C7F36B]",
+    content: [
+      "batch_id,machine_id,peak_temp_c,target_temp_c,dwell_minutes,recorded_at",
+      "BT-4001,FR-01,841.5,840.0,60,2026-11-20T09:00:00Z",
+      "BT-4002,FR-02,879.0,840.0,62,2026-11-20T11:00:00Z",
+    ].join("\n"),
+  },
+  {
+    filename: "sample_assembly.csv",
+    stage: "assembly",
+    label: "assembly.csv",
+    tone: "text-[#F0F2EC] hover:border-[#C7F36B]",
+    content: [
+      "batch_id,machine_id,peak_pressure_bar,target_pressure_bar,cycle_time_s,recorded_at",
+      "BT-4001,MC-07,11.3,11.2,41.2,2026-11-20T12:00:00Z",
+      "BT-4002,MC-08,14.2,11.2,43.8,2026-11-20T14:00:00Z",
+    ].join("\n"),
+  },
+  {
+    filename: "sample_quality_control.csv",
+    stage: "quality_control",
+    label: "quality_control.csv",
+    tone: "text-[#F0F2EC] hover:border-[#C7F36B]",
+    content: [
+      "batch_id,passed,defect_code,measured_defect_rate_pct,notes,inspected_at",
+      "BT-4001,true,,0.4,Within spec,2026-11-20T15:00:00Z",
+      "BT-4002,false,THERMAL_OVERSHOOT,11.1,Brittle grain fracture,2026-11-20T16:00:00Z",
+    ].join("\n"),
+  },
+  {
+    filename: "sample_invalid_furnace.csv",
+    stage: "furnace",
+    label: "invalid_test.csv (errors)",
+    tone: "border-dashed border-[#E8AD52]/60 text-[#E8AD52] hover:border-[#E8AD52]",
+    content: [
+      "batch_id,machine_id,peak_temp_c,recorded_at",
+      "BT-4099,FR-01,842.0,2026-11-21T08:00:00Z",
+      "BT-4100,FR-02,855.0,NOT-A-VALID-TIMESTAMP",
+      "BT-4101,,not-a-number,2026-11-21T10:00:00Z",
+    ].join("\n"),
+  },
+];
+
+function downloadCsv(filename: string, content: string) {
+  const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export function DatasetsPage() {
   const datasets = useDatasets();
@@ -87,6 +162,33 @@ export function DatasetsPage() {
       )}
 
       {uploadMutation.isError && <ErrorBanner error={uploadMutation.error} />}
+
+      {/* 1-Click Sample CSV Downloads */}
+      <div className="rounded-lg border border-[#303832] bg-[#181C19] p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-widest text-[#929B91]">
+            Sample CSVs:
+          </span>
+          {SAMPLE_CSVS.map((sample) => (
+            <button
+              key={sample.filename}
+              type="button"
+              onClick={() => {
+                downloadCsv(sample.filename, sample.content);
+                setStage(sample.stage);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded border border-[#303832] bg-[#101211] px-2.5 py-1 font-mono text-[11px] transition-colors ${sample.tone}`}
+            >
+              <Download className="h-3 w-3" />
+              {sample.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 font-mono text-[10px] text-[#929B91]">
+          Clicking a sample downloads the CSV and pre-selects its matching stage below. Use{" "}
+          <span className="text-[#E8AD52]">invalid_test.csv</span> to test partial ingestion and row-level validation errors.
+        </p>
+      </div>
 
       {/* Upload Form */}
       <form
