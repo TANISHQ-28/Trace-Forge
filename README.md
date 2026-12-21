@@ -5,7 +5,7 @@ Deterministic cross-system manufacturing batch genealogy, root-cause ranking, an
 
 [![Live Frontend](https://img.shields.io/badge/Frontend-Vercel-C7F36B?style=flat-square&logo=vercel&logoColor=101211)](https://frontend-hxfm.vercel.app/dashboard)
 [![Backend Health](https://img.shields.io/badge/API%20Health-Render-46E3B7?style=flat-square&logo=render&logoColor=101211)](https://traceforge-api-9ad8.onrender.com/api/v1/health)
-[![Code Freeze](https://img.shields.io/badge/Code%20Freeze-77113cc-181C19?style=flat-square&logo=github)](https://github.com/pawarrudraj0-collab/Trace-Forge/commit/77113cc)
+[![Code Freeze](https://img.shields.io/badge/Code%20Freeze-77113cc-181C19?style=flat-square&logo=github)](https://github.com/TANISHQ-28/Trace-Forge/commit/77113cc)
 [![pytest](https://img.shields.io/badge/pytest-21%2F21%20passed-C7F36B?style=flat-square&logo=pytest&logoColor=101211)](backend/tests/)
 
 > **Cold-Start Notice:** The backend runs on **Render's free tier (Frankfurt)** connected to **Supabase PostgreSQL (`eu-west-1` pooler `:6543`)**. If the service has gone idle, the very first request may take **~30–50 seconds** to wake up. Once warm, subsequent requests respond in milliseconds.
