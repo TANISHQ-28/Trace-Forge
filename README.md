@@ -18,7 +18,7 @@ Deterministic cross-system manufacturing batch genealogy, root-cause ranking, an
 | :--- | :--- |
 | **Live Web App (Vercel)** | [https://frontend-hxfm.vercel.app/dashboard](https://frontend-hxfm.vercel.app/dashboard) |
 | **Backend Health (Render)** | [https://traceforge-api-9ad8.onrender.com/api/v1/health](https://traceforge-api-9ad8.onrender.com/api/v1/health) |
-| **GitHub Repository** | [https://github.com/pawarrudraj0-collab/Trace-Forge](https://github.com/TANISHQ-28/Trace-Forge) |
+| **GitHub Repository** | [https://github.com/TANISHQ-28/Trace-Forge](https://github.com/TANISHQ-28/Trace-Forge) |
 | **Demo Walkthrough Video** | `TODO: Add link to recorded demo walkthrough video` |
 | **7-Slide Pitch Deck (PPT)** | `TODO: Add link to HACKDAY 2.0 7-slide PPT` (outline in [`PITCH_DECK.md`](PITCH_DECK.md)) |
 
